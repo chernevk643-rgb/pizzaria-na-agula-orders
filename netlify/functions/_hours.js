@@ -19,4 +19,4 @@ function isOpen(date = new Date()) {
 
 const CLOSED_MESSAGE = `В момента сме затворени. Приемаме поръчки всеки ден от ${OPEN_HOUR}:00 до ${CLOSE_HOUR}:00 ч.`;
 
-module.exports = { isOpen, OPEN_HOUR, CLOSE_HOUR, CLOSED_MESSAGE };
+module.exports = { isOpen, minutesInSofia, OPEN_HOUR, CLOSE_HOUR, CLOSED_MESSAGE };

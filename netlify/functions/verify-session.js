@@ -43,6 +43,9 @@ exports.handler = async (event) => {
             address: (session.metadata && session.metadata.delivery_address) || '',
             notes: (session.metadata && session.metadata.order_notes) || ''
           },
+          fulfilment: session.metadata && session.metadata.fulfilment_mode
+            ? { mode: session.metadata.fulfilment_mode, time: session.metadata.fulfilment_time, label: session.metadata.fulfilment_label }
+            : undefined,
           items,
           total: (session.amount_total || 0) / 100
         });

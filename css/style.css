@@ -1158,3 +1158,8 @@ a.tb-item{font-weight:800;}
 .catering .fr-list{max-width:560px; margin-left:auto; margin-right:auto;}
 .catering .fr-big{margin:36px auto 28px; max-width:700px;}
 .cat-cta{margin-top:6px;}
+
+/* delivery / pickup and time choice on checkout */
+.receive-options{margin-bottom:14px;}
+#addressRow[hidden], #timeRow[hidden]{display:none;}
+#timeSlot{width:100%; padding:12px 14px; border:1px solid #ddd; border-radius:10px; font:inherit; background:#fff;}

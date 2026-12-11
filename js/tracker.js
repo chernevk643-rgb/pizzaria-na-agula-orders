@@ -12,14 +12,15 @@ function stageIndex(status) {
   return idx === -1 ? 0 : idx;
 }
 
-function renderTracker(container, status) {
+function renderTracker(container, status, fulfilment) {
   const idx = stageIndex(status);
+  const pickup = fulfilment && fulfilment.mode === 'pickup';
   container.innerHTML = `
     <div class="tracker">
       ${ORDER_STAGES.map((s, i) => `
         <div class="tracker-step ${i < idx ? 'is-done' : ''} ${i === idx ? 'is-active' : ''}">
           <div class="tracker-dot">${i < idx ? '&#10003;' : i + 1}</div>
-          <div class="tracker-label">${s.label}</div>
+          <div class="tracker-label">${pickup && s.key === 'picked_up' ? 'Взета от клиента' : s.label}</div>
         </div>
         ${i < ORDER_STAGES.length - 1 ? `<div class="tracker-line ${i < idx ? 'is-done' : ''}"></div>` : ''}
       `).join('')}
@@ -37,7 +38,7 @@ function startTracking(id, container, onUpdate) {
       const res = await fetch('/.netlify/functions/order-status?id=' + encodeURIComponent(id));
       if (!res.ok) return;
       const data = await res.json();
-      renderTracker(container, data.status);
+      renderTracker(container, data.status, data.fulfilment);
       if (onUpdate) onUpdate(data);
       if (data.status === 'picked_up' && trackTimer) {
         clearInterval(trackTimer);

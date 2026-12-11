@@ -42,9 +42,45 @@
     <div class="checkout-grid">
 
       <div class="checkout-form-card">
-        <h2>Данни за доставка</h2>
+        <h2>Вашите данни</h2>
         <div class="checkout-error" id="checkoutError"></div>
         <form id="checkoutForm" novalidate>
+          <div class="payment-options receive-options">
+            <label class="payment-option">
+              <input type="radio" name="mode" value="delivery" checked>
+              <div>
+                <strong>Доставка до адрес</strong>
+                <small>1.99 €, безплатна над 40 €</small>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="mode" value="pickup">
+              <div>
+                <strong>Вземане от място</strong>
+                <small>гр. София, ул. „Козяк“ 21</small>
+              </div>
+            </label>
+          </div>
+          <div class="payment-options receive-options">
+            <label class="payment-option">
+              <input type="radio" name="when" value="asap" checked>
+              <div>
+                <strong id="asapTitle">Поръчай веднага</strong>
+                <small id="asapHint">Доставка до 60 минути</small>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="when" value="at">
+              <div>
+                <strong id="atTitle">Поръчай с точен час</strong>
+                <small>Изберете удобен час за днес</small>
+              </div>
+            </label>
+          </div>
+          <div class="form-row" id="timeRow" hidden>
+            <label for="timeSlot">Час *</label>
+            <select id="timeSlot" name="timeSlot"></select>
+          </div>
           <div class="form-row">
             <label for="name">Име и фамилия *</label>
             <input type="text" id="name" name="name" required maxlength="100" autocomplete="name">
@@ -59,7 +95,7 @@
               <input type="email" id="email" name="email" required maxlength="254" autocomplete="email">
             </div>
           </div>
-          <div class="form-row">
+          <div class="form-row" id="addressRow">
             <label for="address">Адрес за доставка *</label>
             <input type="text" id="address" name="address" required maxlength="250" autocomplete="street-address" placeholder="Улица, номер, вход, етаж, апартамент">
           </div>
@@ -80,8 +116,8 @@
             <label class="payment-option">
               <input type="radio" name="payment" value="cash">
               <div>
-                <strong>В брой при доставка</strong>
-                <small>Плащате на куриера в момента на получаване</small>
+                <strong id="cashTitle">В брой при доставка</strong>
+                <small id="cashHint">Плащате на куриера в момента на получаване</small>
               </div>
             </label>
           </div>
@@ -124,6 +160,7 @@
   <input type="email" name="email">
   <input type="text" name="address">
   <textarea name="notes"></textarea>
+  <input type="text" name="receive">
   <textarea name="order_items"></textarea>
   <input type="text" name="total">
   <input type="text" name="bot-field">

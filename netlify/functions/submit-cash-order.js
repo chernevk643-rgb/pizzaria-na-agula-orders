@@ -7,6 +7,7 @@ const addonGroups = require('./addons.json');
 const { getOverridesSafe } = require('./_catalog-store.js');
 const { isOpen, CLOSED_MESSAGE } = require('./_hours.js');
 const { MIN_ORDER, deliveryFeeFor, minOrderMessage, CUT_LABELS } = require('./_rules.js');
+const { parseFulfilment } = require('./_fulfilment.js');
 const { saveOrder } = require('./_orders-store.js');
 
 const MAX_QTY_PER_ITEM = 20;
@@ -50,13 +51,16 @@ exports.handler = async (event) => {
   const name = cleanText(customer.name, 100);
   const phone = cleanText(customer.phone, 30);
   const email = cleanText(customer.email, 254);
-  const address = cleanText(customer.address, 250);
+  const fulfilment = parseFulfilment(payload.fulfilment);
+  if (fulfilment.error) return { statusCode: 400, body: JSON.stringify({ error: fulfilment.error }) };
+  const pickup = fulfilment.mode === 'pickup';
+  const address = pickup ? '' : cleanText(customer.address, 250);
   const notes = cleanText(customer.notes, 400);
 
   if (!name || name.length < 2) return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете вашето име.' }) };
   if (!isValidPhone(phone)) return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете валиден телефонен номер.' }) };
   if (!isValidEmail(email)) return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете валиден имейл адрес.' }) };
-  if (!address || address.length < 5) return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете адрес за доставка.' }) };
+  if (!pickup && address.length < 5) return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете адрес за доставка.' }) };
 
   const lineItems = [];
   let total = 0;
@@ -129,7 +133,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: minOrderMessage(total), minOrder: MIN_ORDER }) };
   }
 
-  const delivery = deliveryFeeFor(total);
+  const delivery = pickup ? 0 : deliveryFeeFor(total);
   if (delivery > 0) {
     lineItems.push({ name: 'Доставка', price: delivery, addons: [], choices: [], qty: 1 });
     total += delivery;
@@ -141,6 +145,7 @@ exports.handler = async (event) => {
     paymentMethod: 'cash',
     status: 'new',
     customer: { name, phone, email, address, notes },
+    fulfilment,
     items: lineItems,
     total: Math.round(total * 100) / 100
   };

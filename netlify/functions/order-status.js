@@ -26,6 +26,7 @@ exports.handler = async (event) => {
       body: JSON.stringify({
         status: order.status,
         paymentMethod: order.paymentMethod,
+        fulfilment: order.fulfilment,
         createdAt: order.createdAt,
         items: order.items,
         total: order.total

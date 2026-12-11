@@ -205,3 +205,7 @@
 body.alarm .orders-header{animation:alarmFlash .8s infinite;}
 
 .sound-choice{padding:9px 12px; border:2px solid var(--gray-light); border-radius:10px; font:inherit; font-size:.85rem; background:var(--white);}
+
+.order-when{margin:8px 0; padding:8px 10px; border-radius:8px; font-weight:700; background:#e8f0fe; color:#174ea6;}
+.order-when.is-pickup{background:#e6f4ea; color:#137333;}
+.order-when.is-timed{background:#fde293; color:#3c2f00; font-size:1.1rem;}

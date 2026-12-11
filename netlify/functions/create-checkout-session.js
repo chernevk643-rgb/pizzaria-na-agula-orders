@@ -7,6 +7,7 @@ const addonGroups = require('./addons.json');
 const { getOverridesSafe } = require('./_catalog-store.js');
 const { isOpen, CLOSED_MESSAGE } = require('./_hours.js');
 const { MIN_ORDER, deliveryFeeFor, minOrderMessage, CUT_LABELS } = require('./_rules.js');
+const { parseFulfilment } = require('./_fulfilment.js');
 
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -52,7 +53,10 @@ exports.handler = async (event) => {
   const name = cleanText(customer.name, 100);
   const phone = cleanText(customer.phone, 30);
   const email = cleanText(customer.email, 254);
-  const address = cleanText(customer.address, 250);
+  const fulfilment = parseFulfilment(payload.fulfilment);
+  if (fulfilment.error) return { statusCode: 400, body: JSON.stringify({ error: fulfilment.error }) };
+  const pickup = fulfilment.mode === 'pickup';
+  const address = pickup ? '' : cleanText(customer.address, 250);
   const notes = cleanText(customer.notes, 400);
 
   if (!name || name.length < 2) {
@@ -64,7 +68,7 @@ exports.handler = async (event) => {
   if (!isValidEmail(email)) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете валиден имейл адрес.' }) };
   }
-  if (!address || address.length < 5) {
+  if (!pickup && address.length < 5) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Моля, въведете адрес за доставка.' }) };
   }
 
@@ -148,7 +152,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: minOrderMessage(subtotal), minOrder: MIN_ORDER }) };
   }
 
-  const delivery = deliveryFeeFor(subtotal);
+  const delivery = pickup ? 0 : deliveryFeeFor(subtotal);
   if (delivery > 0) {
     line_items.push({
       price_data: { currency: 'eur', product_data: { name: 'Доставка' }, unit_amount: Math.round(delivery * 100) },
@@ -176,7 +180,10 @@ exports.handler = async (event) => {
         customer_name: name,
         customer_phone: phone,
         delivery_address: address,
-        order_notes: notes
+        order_notes: notes,
+        fulfilment_mode: fulfilment.mode,
+        fulfilment_time: fulfilment.time,
+        fulfilment_label: fulfilment.label
       }
     });
 

@@ -293,6 +293,10 @@ function renderOrders(orders) {
     `;
     }).join('');
 
+    const f = o.fulfilment;
+    const fulfilmentHtml = f
+      ? `<div class="order-when${f.mode === 'pickup' ? ' is-pickup' : ''}${f.time !== 'asap' ? ' is-timed' : ''}">${f.time !== 'asap' ? '⏰ ' : ''}${escapeHtml(f.label)}</div>`
+      : '';
     const notesHtml = o.customer.notes
       ? `<div class="order-notes">📝 ${escapeHtml(o.customer.notes)}</div>`
       : '';
@@ -305,7 +309,7 @@ function renderOrders(orders) {
     } else if (o.status === 'preparing') {
       actions = `<button data-id="${o.id}" data-status="ready" class="primary">Готова е</button>`;
     } else {
-      actions = `<button data-id="${o.id}" data-status="picked_up" class="primary">Взета от доставчик</button>`;
+      actions = `<button data-id="${o.id}" data-status="picked_up" class="primary">${o.fulfilment && o.fulfilment.mode === 'pickup' ? 'Взета от клиента' : 'Взета от доставчик'}</button>`;
     }
 
     return `
@@ -319,8 +323,9 @@ function renderOrders(orders) {
           <div class="order-customer">
             <strong>${escapeHtml(o.customer.name)}</strong>
             <a href="tel:${escapeHtml(o.customer.phone)}">${escapeHtml(o.customer.phone)}</a>
-            <div class="addr">📍 ${escapeHtml(o.customer.address)}</div>
+            <div class="addr">${o.fulfilment && o.fulfilment.mode === 'pickup' ? '🏪 Взима от място' : '📍 ' + escapeHtml(o.customer.address)}</div>
           </div>
+          ${fulfilmentHtml}
           ${notesHtml}
           <div class="order-items">${itemsHtml}</div>
           <div class="order-total"><span>Общо</span><span>${fmtEUR(o.total)}</span></div>
