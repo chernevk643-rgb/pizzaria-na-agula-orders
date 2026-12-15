@@ -138,7 +138,9 @@
     // Дядо Коледа
     var santa = el('div', 'xmas-santa', hero);
     santa.setAttribute('aria-hidden', 'true');
-    santa.textContent = '🦌🦌🛷';
+    el('span', 'sl', santa).textContent = '🛷';
+    el('span', 'deer', santa).textContent = '🦌';
+    el('span', 'deer', santa).textContent = '🦌';
     function fly() {
       if (document.documentElement.classList.contains('xmas-calm') || document.hidden) return;
       santa.classList.remove('fly');

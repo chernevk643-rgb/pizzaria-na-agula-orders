@@ -120,6 +120,8 @@ html.xmas .scroll-cue{ color:var(--red); z-index:3; }
   background:linear-gradient(90deg, transparent, rgba(246,200,95,.8));
   border-radius:3px; transform:translateY(-50%);
 }
+.xmas-santa span{ display:inline-block; }
+.xmas-santa .deer{ transform:scaleX(-1); }
 .xmas-santa.fly{ animation:xmasFly 15s linear 1; }
 @keyframes xmasFly{
   0%{ transform:translate(-30vw, 30px) rotate(6deg); opacity:0; }
